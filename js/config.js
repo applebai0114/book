@@ -22,10 +22,9 @@ window.BOOK_CONFIG = {
    * 網站上的頁序
    *   數字    ＝ 用 pages/ 裡第幾號圖檔
    *   "black" ＝ 全黑頁（PDF 裡沒有的頁）
-   * 目前：照 PDF 原本的順序，只有第 3 頁（原本白色）改成全黑——
-   *       翻過描圖紙就是全黑，接著第 4 頁一日清晨
+   * 目前（變形記2.pdf）：完全照 PDF 的順序，1～64 頁
    */
-  pageOrder: [1, 2, "black", ...Array.from({ length: 61 }, (_, i) => i + 4)],
+  pageOrder: Array.from({ length: 64 }, (_, i) => i + 1),
 
   /*
    * 刀模／挖空（單位：公釐，從「該頁」左上角量）
