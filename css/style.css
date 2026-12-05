@@ -83,6 +83,10 @@ html, body {
   display: none;
   pointer-events: none;
 }
+.turn-back-wrap.fading {
+  opacity: 0;
+  transition: opacity .15s ease-out;
+}
 .turn-back {
   position: absolute;
   left: 0; top: 0;
@@ -186,6 +190,94 @@ html, body {
 }
 .film.dragging { cursor: grabbing; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.25); }
 .turn .film, .turn-back .film { pointer-events: none; }
+
+/* ───────── 折頁（風琴摺拉頁） ───────── */
+.book-wrap { transform-origin: 50% 50%; transition: none; }
+.foldout {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  pointer-events: none;
+  perspective: calc(var(--pw) * 12);
+  perspective-origin: 50% 50%;
+}
+.foldout.fading { opacity: 0; transition: opacity .15s ease-out; }
+.fo-root {
+  position: absolute;
+  top: 0;
+  width: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+}
+.fo-strip {
+  position: absolute;
+  top: 0;
+  transform-style: preserve-3d;
+  transform-origin: 100% 50%;
+}
+.fo-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-repeat: no-repeat;
+}
+.fo-back { transform: rotateY(180deg); }
+.fo-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+/* ───────── 硬殼 ───────── */
+.rigid {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: none;
+  pointer-events: none;
+  perspective: calc(var(--pw) * 10);
+  perspective-origin: 50% 50%;
+}
+.rigid.fading { opacity: 0; transition: opacity .15s ease-out; }
+.rigid-card {
+  position: absolute;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+}
+.rigid-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rigid-back { transform: rotateY(180deg); }
+.rigid-shade {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 布紋（書殼） */
+.page.cloth::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.045) 0 1px, rgba(0,0,0,0) 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,.25) 0 1px, rgba(255,255,255,.03) 1px 2px, rgba(0,0,0,0) 2px 3px);
+  opacity: .55;
+  mix-blend-mode: soft-light;
+}
 
 /* ───────── 摺痕光影（位置由 JS 算） ───────── */
 .band {

@@ -1,6 +1,10 @@
 /*
  * 書籍設定 —— 之後換檔、加封面都從這裡改
  */
+// 蝴蝶頁的藍（C100 M100 Y0 K0）與書殼的黑布
+const BLUE = "#1d2088";
+const CLOTH = "#1f1612";
+
 window.BOOK_CONFIG = {
   title: "變形記",
 
@@ -11,9 +15,17 @@ window.BOOK_CONFIG = {
   // "rtl" = 右翻書（直排中文）；左翻書改成 "ltr"
   direction: "rtl",
 
-  // 內頁
-  pageCount: 64,
+  // 內頁圖檔：pages/p001.webp …（由 tools/split_pdf.py 從 PDF 切出）
   pagePath: (n) => `pages/p${String(n).padStart(3, "0")}.webp`,
+
+  /*
+   * 網站上的頁序
+   *   數字    ＝ 用 pages/ 裡第幾號圖檔
+   *   "black" ＝ 全黑頁（PDF 裡沒有的頁）
+   * 目前：照 PDF 原本的順序，只有第 3 頁（原本白色）改成全黑——
+   *       翻過描圖紙就是全黑，接著第 4 頁一日清晨
+   */
+  pageOrder: [1, 2, "black", ...Array.from({ length: 61 }, (_, i) => i + 4)],
 
   /*
    * 刀模／挖空（單位：公釐，從「該頁」左上角量）
@@ -82,16 +94,56 @@ window.BOOK_CONFIG = {
     },
   ],
 
-  // 封面 / 書殼：之後拿到檔案再填
-  // cover: {
-  //   front: "cover/front.webp",
-  //   insideFront: "cover/inside-front.webp",
-  //   insideBack: "cover/inside-back.webp",
-  //   back: "cover/back.webp",
-  //   spine: "cover/spine.webp",
-  //   hard: true,
-  // },
-  cover: null,
+  /*
+   * 折頁（拉頁）：一張比書寬的紙，用風琴摺收在書裡
+   * afterPage：夾在哪一頁之後（6 ＝ 全黑頁，摺起來時蓋在第 7 頁上）
+   * panels：整張分成幾條（每條同寬），visibleEvery：每幾條有一條露在正面
+   *   這張是 16 條 × 21.67mm，第 1、4、7、10、13、16 條摺起來時露在正面（拼成橢圓）
+   * 點一下：展開正面 → 再點：整張翻到右邊看背面 → 再點：摺起來
+   */
+  foldouts: [
+    {
+      afterPage: 6,
+      name: "折頁",
+      widthMM: 346.67,
+      panels: 16,
+      visibleEvery: 3,
+      front: "pages/foldout/front.webp",
+      back: "pages/foldout/back.webp",
+      foldedFront: "pages/foldout/folded-front.webp",
+      foldedBack: "pages/foldout/folded-back.webp",
+    },
+  ],
+
+  /*
+   * 書殼、封面、蝴蝶頁
+   * front：從最外面往內；back：從內往最外面
+   * 每一項是一張紙：front ＝ 翻之前看到的那面，back ＝ 翻過去後看到的那面
+   *   src：圖檔，color：純色，cuts：挖空（公釐，從該面左上角量；另一面自動鏡射）
+   *   rigid：硬殼（整片翻、不會彎），cloth：布紋
+   */
+  covers: {
+    front: [
+      {
+        rigid: true,
+        cloth: true,
+        front: { src: "cover/shell-front.webp", name: "書殼", cuts: [{ x: 95.53, y: 65.53, w: 34.47, h: 58.94 }] },
+        back: { color: CLOTH, name: "書殼內" },
+      },
+      { front: { src: "cover/cover-front.webp", name: "封面" }, back: { color: BLUE, name: "蝴蝶頁" } },
+      { front: { color: BLUE, name: "蝴蝶頁" }, back: { color: BLUE, name: "蝴蝶頁" } },
+    ],
+    back: [
+      { front: { color: BLUE, name: "蝴蝶頁" }, back: { color: BLUE, name: "蝴蝶頁" } },
+      { front: { color: BLUE, name: "蝴蝶頁" }, back: { src: "cover/cover-back.webp", name: "封底" } },
+      {
+        rigid: true,
+        cloth: true,
+        front: { color: CLOTH, name: "書殼內" },
+        back: { src: "cover/shell-back.webp", name: "書殼", cuts: [{ x: 0, y: 65.53, w: 34.47, h: 58.94 }] },
+      },
+    ],
+  },
 
   // 點擊翻頁的動畫時間（毫秒）
   flipDuration: 800,
