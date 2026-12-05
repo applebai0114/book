@@ -884,7 +884,7 @@
 
     btnLeft.disabled = FWD === "left" ? current >= N : current <= 0;
     btnRight.disabled = FWD === "right" ? current >= N : current <= 0;
-    if (labels.length) history.replaceState(null, "", `#p=${labels[0]}`);
+    if (location.hash) history.replaceState(null, "", location.pathname + location.search);
   }
 
   function sheetForLabel(label) {
@@ -1044,7 +1044,8 @@
   window.addEventListener("resize", resize);
 
   /* ═════════ 7. 開始 ═════════ */
-  const m = location.hash.match(/p=([^&]+)/);
+  // 每次打開網址都從闔起來的書殼開始（網址後面的 #p= 不再沿用）
+  const m = null;
   resize();
   jump(m ? sheetForLabel(decodeURIComponent(m[1])) : 0);
 
