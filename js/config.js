@@ -1,9 +1,9 @@
 /*
  * 書籍設定 —— 之後換檔、加封面都從這裡改
  */
-// 蝴蝶頁的藍（C100 M100 Y0 K0）與書殼的黑布
+// 蝴蝶頁、書殼內側的藍（C100 M100 Y0 K0）與書殼的黑布
 const BLUE = "#1d2088";
-const CLOTH = "#1f1612";
+const CLOTH = "#121212";
 
 window.BOOK_CONFIG = {
   title: "變形記",
@@ -128,7 +128,7 @@ window.BOOK_CONFIG = {
         rigid: true,
         cloth: true,
         front: { src: "cover/shell-front.webp", name: "書殼", cuts: [{ x: 95.53, y: 65.53, w: 34.47, h: 58.94 }] },
-        back: { color: CLOTH, name: "書殼內" },
+        back: { color: BLUE, name: "書殼內", cloth: false },
       },
       { front: { src: "cover/cover-front.webp", name: "封面" }, back: { color: BLUE, name: "蝴蝶頁" } },
       { front: { color: BLUE, name: "蝴蝶頁" }, back: { color: BLUE, name: "蝴蝶頁" } },
@@ -139,7 +139,7 @@ window.BOOK_CONFIG = {
       {
         rigid: true,
         cloth: true,
-        front: { color: CLOTH, name: "書殼內" },
+        front: { color: BLUE, name: "書殼內", cloth: false },
         back: { src: "cover/shell-back.webp", name: "書殼", cuts: [{ x: 0, y: 65.53, w: 34.47, h: 58.94 }] },
       },
     ],

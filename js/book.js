@@ -93,7 +93,7 @@
   // 書殼／封面／蝴蝶頁
   const coverSheet = (c, tag) => {
     const mk = (f, suffix) =>
-      f && { ...f, label: `${tag}${suffix}`, cloth: c.cloth, src: f.src, color: f.color };
+      f && { ...f, label: `${tag}${suffix}`, cloth: f.cloth ?? c.cloth, src: f.src, color: f.color };
     return { front: mk(c.front, "a"), back: mk(c.back, "b"), rigid: !!c.rigid };
   };
   if (cfg.covers) {
