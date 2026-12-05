@@ -1,0 +1,285 @@
+:root {
+  --bg: #1c1d22;
+  --bg-2: #26272e;
+  --ui: #e9e7e2;
+  --ui-dim: #8f8d88;
+  --accent: #2b2f8f;          /* 內頁的藍 */
+  --paper: #fbfaf7;
+
+  /* 由 JS 依視窗大小計算 */
+  --pw: 300px;                /* 單頁寬 */
+  --ph: 438px;                /* 單頁高 */
+  --dur: 900ms;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: radial-gradient(ellipse at 50% 40%, var(--bg-2), var(--bg) 70%);
+  color: var(--ui);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ───────── 舞台 ───────── */
+.stage {
+  position: fixed;
+  inset: 0 0 76px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.book-wrap { position: relative; }
+
+.book {
+  position: relative;
+  width: calc(var(--pw) * 2);
+  height: var(--ph);
+  transition: transform .6s cubic-bezier(.45, .05, .25, 1);
+  touch-action: none;
+  cursor: grab;
+}
+.book:active { cursor: grabbing; }
+.book.no-anim { transition: none !important; }
+/* 封閉 / 最後一頁時把書移到中間 */
+.book.at-start { transform: translateX(calc(var(--pw) * var(--shift-start, .5))); }
+.book.at-end   { transform: translateX(calc(var(--pw) * var(--shift-end, -.5))); }
+
+/* 桌面上的影子 */
+.book::before {
+  content: "";
+  position: absolute;
+  left: 4%; right: 4%; bottom: -18px;
+  height: 30px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.55), transparent 70%);
+  filter: blur(6px);
+  z-index: -1;
+}
+
+/* ───────── 版面層 ───────── */
+.slot, .turn {
+  position: absolute;
+  top: 0;
+  width: var(--pw);
+  height: var(--ph);
+}
+.slot       { z-index: 1; overflow: hidden; }
+.slot-left  { left: 0; }
+.slot-right { left: var(--pw); }
+
+.turn         { display: none; }
+.turn-under   { z-index: 2; overflow: hidden; }
+.turn-front   { z-index: 3; }
+.turn-back-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  pointer-events: none;
+}
+.turn-back {
+  position: absolute;
+  left: 0; top: 0;
+  width: var(--pw);
+  height: var(--ph);
+  transform-origin: 0 0;
+}
+
+/* ───────── 紙 ───────── */
+.page {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  overflow: hidden;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+}
+.page.empty { background: transparent; }
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+/* 描圖紙：霧面半透明 */
+.page.tracing {
+  background: rgba(246, 247, 245, .46);
+}
+/* 背面的油墨：描圖紙薄，反面看得很清楚 */
+.page.tracing img.reverse {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(-1);
+  opacity: .82;
+}
+.page.tracing img:not(.reverse) { position: relative; }
+.page.tracing::after { opacity: .5; }
+
+/* 紙的微微紋理＋書背凹陷 */
+.page:not(.empty)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.page.side-left:not(.empty)::after {
+  background:
+    linear-gradient(to left, rgba(0,0,0,.22), rgba(0,0,0,.07) 4%, rgba(0,0,0,0) 12%),
+    linear-gradient(to right, rgba(255,255,255,.06), rgba(0,0,0,.03));
+}
+.page.side-right:not(.empty)::after {
+  background:
+    linear-gradient(to right, rgba(0,0,0,.22), rgba(0,0,0,.07) 4%, rgba(0,0,0,0) 12%),
+    linear-gradient(to left, rgba(255,255,255,.06), rgba(0,0,0,.03));
+}
+
+
+/* 挖空處的紙緣陰影 */
+.hole-shadow {
+  position: absolute;
+  inset: 0;
+  filter: blur(2.5px);
+  opacity: .45;
+  transform: translate(1.5px, 2.5px);
+  pointer-events: none;
+}
+.hole-shadow-inner {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
+}
+
+/* 透明片（摩爾紋條紋片） */
+.film {
+  position: absolute;
+  z-index: 3;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  border-radius: 2px;
+  outline: 1px solid rgba(255, 255, 255, .55);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, .08),
+    0 2px 6px rgba(0, 0, 0, .18);
+  cursor: grab;
+  touch-action: none;
+}
+/* 塑膠片的反光 */
+.film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255,255,255,.18), rgba(255,255,255,0) 35%, rgba(255,255,255,0) 65%, rgba(255,255,255,.12));
+  pointer-events: none;
+}
+.film.dragging { cursor: grabbing; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.25); }
+.turn .film, .turn-back .film { pointer-events: none; }
+
+/* ───────── 摺痕光影（位置由 JS 算） ───────── */
+.band {
+  position: absolute;
+  left: 0; top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.band-under { background: linear-gradient(to bottom, rgba(0,0,0,.45), rgba(0,0,0,.12) 40%, rgba(0,0,0,0)); }
+.band-front { background: linear-gradient(to bottom, rgba(0,0,0,.28), rgba(0,0,0,0)); }
+.band-back  {
+  background: linear-gradient(to bottom,
+    rgba(0,0,0,.20) 0%,
+    rgba(255,255,255,.22) 18%,
+    rgba(255,255,255,.05) 45%,
+    rgba(0,0,0,.08) 100%);
+}
+
+/* ───────── 書口厚度 ───────── */
+.edge {
+  position: absolute;
+  top: 2px; bottom: 2px;
+  width: 0;
+  background:
+    repeating-linear-gradient(to right, #e8e5de 0 1px, #cfcbc2 1px 2px);
+  transition: width .6s ease;
+  pointer-events: none;
+}
+.edge-left  { right: 100%; border-radius: 2px 0 0 2px; box-shadow: -2px 0 4px rgba(0,0,0,.25); }
+.edge-right { left: 100%;  border-radius: 0 2px 2px 0; box-shadow:  2px 0 4px rgba(0,0,0,.25); }
+
+/* ───────── 控制列 ───────── */
+.controls {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 76px;
+  padding: 0 max(16px, env(safe-area-inset-left)) env(safe-area-inset-bottom);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.btn {
+  width: 44px; height: 44px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+  color: var(--ui);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .2s, opacity .2s;
+}
+.btn:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+.btn:disabled { opacity: .25; cursor: default; }
+.btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.btn-small { width: 36px; height: 36px; margin-left: 6px; }
+.btn-small svg { width: 16px; height: 16px; }
+
+.progress {
+  width: min(420px, 50vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.indicator {
+  font-size: 12px;
+  letter-spacing: .12em;
+  color: var(--ui-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 18px;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: rgba(255,255,255,.18); border-radius: 2px; }
+input[type="range"]::-moz-range-track             { height: 2px; background: rgba(255,255,255,.18); border-radius: 2px; }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; margin-top: -6px;
+  border-radius: 50%; background: var(--ui); border: none;
+}
+input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--ui); border: none; }
+
+@media (max-width: 600px) {
+  .controls { gap: 8px; }
+  .btn-small { display: none; }
+}

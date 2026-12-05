@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>變形記｜書籍模擬</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="stage" id="stage">
+    <div class="book-wrap" id="bookWrap">
+      <div class="book" id="book" aria-label="書">
+        <!-- 書口厚度 -->
+        <div class="edge edge-left" id="edgeLeft"></div>
+        <div class="edge edge-right" id="edgeRight"></div>
+        <!-- 每一張紙（leaf）由 js/book.js 產生 -->
+      </div>
+    </div>
+  </main>
+
+  <nav class="controls" id="controls">
+    <!-- 右翻書：左邊按鈕是「下一頁」 -->
+    <button class="btn" id="btnLeft" aria-label="往左翻">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+
+    <div class="progress">
+      <input type="range" id="slider" min="0" value="0" step="1" aria-label="頁數" />
+      <div class="indicator" id="indicator">—</div>
+    </div>
+
+    <button class="btn" id="btnRight" aria-label="往右翻">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+
+    <button class="btn btn-small" id="btnFull" aria-label="全螢幕" title="全螢幕">
+      <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+    </button>
+  </nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/book.js"></script>
+</body>
+</html>
